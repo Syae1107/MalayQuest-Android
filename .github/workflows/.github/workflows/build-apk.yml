@@ -9,6 +9,131 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Create Android project files
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p "app"
+          cat > "app/build.gradle" <<'MQ_FILE_0_END'
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'com.malayquest.android'
+              compileSdk 35
+              defaultConfig {
+                  applicationId 'com.malayquest.android'
+                  minSdk 23
+                  targetSdk 35
+                  versionCode 60300
+                  versionName '6.3-android-test'
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          dependencies { implementation 'androidx.browser:browser:1.8.0' }
+          MQ_FILE_0_END
+          mkdir -p "app/src/main"
+          cat > "app/src/main/AndroidManifest.xml" <<'MQ_FILE_1_END'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application android:label="MalayQuest" android:icon="@drawable/ic_malayquest" android:allowBackup="false" android:theme="@style/AppTheme" android:usesCleartextTraffic="false">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          MQ_FILE_1_END
+          mkdir -p "app/src/main/java/com/malayquest/android"
+          cat > "app/src/main/java/com/malayquest/android/MainActivity.java" <<'MQ_FILE_2_END'
+          package com.malayquest.android;
+          
+          import android.app.Activity;
+          import android.app.AlertDialog;
+          import android.content.ActivityNotFoundException;
+          import android.content.Intent;
+          import android.graphics.Color;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import androidx.browser.customtabs.CustomTabColorSchemeParams;
+          import androidx.browser.customtabs.CustomTabsIntent;
+          
+          /** Opens the deployed MalayQuest site using a real browser, not an embedded WebView. */
+          public final class MainActivity extends Activity {
+              private static final Uri SITE = Uri.parse("https://syae1107.github.io/MalayQuest/");
+          
+              @Override public void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  if (state != null) { finish(); return; }
+                  try {
+                      CustomTabColorSchemeParams colors = new CustomTabColorSchemeParams.Builder()
+                          .setToolbarColor(Color.rgb(20, 63, 53)).build();
+                      CustomTabsIntent tabs = new CustomTabsIntent.Builder()
+                          .setDefaultColorSchemeParams(colors)
+                          .setShowTitle(true)
+                          .build();
+                      tabs.launchUrl(this, SITE);
+                      finish();
+                  } catch (ActivityNotFoundException | SecurityException e) {
+                      try {
+                          startActivity(new Intent(Intent.ACTION_VIEW, SITE));
+                          finish();
+                      } catch (ActivityNotFoundException | SecurityException unavailable) {
+                          new AlertDialog.Builder(this)
+                              .setTitle("Browser required")
+                              .setMessage("Install or enable a supported browser, such as Chrome, to use MalayQuest.")
+                              .setPositiveButton("Close", (dialog, which) -> finish())
+                              .setOnCancelListener(dialog -> finish()).show();
+                      }
+                  }
+              }
+          }
+          MQ_FILE_2_END
+          mkdir -p "app/src/main/res/drawable"
+          cat > "app/src/main/res/drawable/ic_malayquest.xml" <<'MQ_FILE_3_END'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#12644F" android:pathData="M24,0 H84 Q108,0 108,24 V84 Q108,108 84,108 H24 Q0,108 0,84 V24 Q0,0 24,0 Z"/>
+              <path android:fillColor="#D9F5A3" android:pathData="M22,76 V34 H34 L54,60 L74,34 H86 V76 H73 V54 L54,77 L35,54 V76 Z"/>
+              <path android:fillColor="#D9F5A3" android:pathData="M84,8 L88,18 L98,22 L88,26 L84,36 L80,26 L70,22 L80,18 Z"/>
+          </vector>
+          MQ_FILE_3_END
+          mkdir -p "app/src/main/res/values"
+          cat > "app/src/main/res/values/styles.xml" <<'MQ_FILE_4_END'
+          <resources>
+              <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+                  <item name="android:windowBackground">#F7F6EF</item>
+                  <item name="android:colorAccent">#12644F</item>
+                  <item name="android:statusBarColor">#143F35</item>
+                  <item name="android:navigationBarColor">#143F35</item>
+              </style>
+          </resources>
+          MQ_FILE_4_END
+          mkdir -p "."
+          cat > "build.gradle" <<'MQ_FILE_5_END'
+          plugins {
+              id 'com.android.application' version '8.7.3' apply false
+          }
+          MQ_FILE_5_END
+          mkdir -p "."
+          cat > "gradle.properties" <<'MQ_FILE_6_END'
+          android.useAndroidX=true
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          MQ_FILE_6_END
+          mkdir -p "."
+          cat > "settings.gradle" <<'MQ_FILE_7_END'
+          pluginManagement {
+              repositories { google(); mavenCentral(); gradlePluginPortal() }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories { google(); mavenCentral() }
+          }
+          rootProject.name = 'MalayQuestAndroid'
+          include ':app'
+          MQ_FILE_7_END
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
