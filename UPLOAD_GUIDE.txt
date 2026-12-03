@@ -1,0 +1,4 @@
+1. Extract this ZIP. Upload the extracted files and app folder to the ROOT of MalayQuest-Android repository. Do not upload the ZIP itself.
+2. Verify .github/workflows/build-apk.yml exists in the repository. If missing, use Add file > Create new file and enter .github/workflows/build-apk.yml, then paste contents of the visible build-apk.yml copy and commit. The root build-apk.yml is only a spare copy and does not run.
+3. Open Actions > Build MalayQuest APK > Run workflow. After success, download the artifact.
+This is source code; APK build has not been verified.
